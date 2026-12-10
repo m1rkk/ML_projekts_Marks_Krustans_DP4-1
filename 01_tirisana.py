@@ -3,36 +3,36 @@ import pandas as pd
 AVOTS = "dati/Student_Depression_Dataset.csv"
 REZULTATS = "tirs.csv"
 
-# chitaem s utf-8-sig potomu chto v nachale fajla est nevidimyj simvol BOM i bez etogo pervaja kolonka nazyvaetsja "﻿Gender" a ne "Gender"
+# nolasām ar utf-8-sig, jo faila sākumā ir neredzams BOM simbols un bez tā pirmā kolonna saucas "﻿Gender", nevis "Gender"
 df = pd.read_csv(AVOTS, encoding="utf-8-sig")
 sakuma = len(df)
 izmestas = {}
 
-# udaljaem polnye dublikaty strok, odin i tot zhe student ne dolzhen schitatsja dva raza (v etih dannyh ih okazalos 0, no proverit nado)
+# izmetam pilnus rindu dublikātus, lai viens un tas pats students netiktu skaitīts divreiz (šajos datos to bija 0, bet pārbaudīt vajag)
 pirms = len(df)
 df = df.drop_duplicates()
 izmestas["dublikati"] = pirms - len(df)
 
-# udaljaem semestr 0 i 13, semestra 0 ne byvaet a 13 eto odin vybros, u vseh ostalnyh maksimum 12
+# izmetam 0. un 13. semestri, jo 0. semestra nav, bet 13 ir viens izlecējs, pārējiem maksimums ir 12
 pirms = len(df)
 df = df[(df["Current_semester"] >= 1) & (df["Current_semester"] <= 12)]
 izmestas["semestris nav 1-12"] = pirms - len(df)
 
-# udaljaem tex u kogo rashody na zhizn menshe 1000 taka v mesjac (est dazhe 0 i 6), mediana okolo 9500 tak chto eto javno oshibki vvoda
+# izmetam tos, kam dzīves izdevumi ir mazāki par 1000 taka mēnesī (ir pat 0 un 6), mediāna ir ap 9500, tāpēc tās noteikti ir ievades kļūdas
 pirms = len(df)
 df = df[df["Cost_without_study"] >= 1000]
 izmestas["izdevumi < 1000"] = pirms - len(df)
 
-# udaljaem protivorechie: v Relationship_status napisano Single a v Marital_status Married, odnovremenno eto byt ne mozhet i neponjatno kakoj otvet pravilnyj
+# izmetam pretrunu: Relationship_status ir Single, bet Marital_status ir Married, tas nevar būt vienlaicīgi un nav skaidrs, kura atbilde ir pareiza
 pirms = len(df)
 df = df[~((df["Relationship_status"] == "Single") & (df["Marital_status"] == "Married"))]
 izmestas["Single + Married"] = pirms - len(df)
 
-# perevodim Yes/No v 1/0 v kolonkah friend_circle i Depression, potomu chto tam tekst a model umeet rabotat tolko s chislami
+# pārvēršam Yes/No par 1/0 kolonnās friend_circle un Depression, jo tur ir teksts, bet modelis strādā tikai ar skaitļiem
 for kolonna in ["friend_circle", "Depression"]:
     df[kolonna] = df[kolonna].map({"Yes": 1, "No": 0})
 
-# sohranjaem v novyj fajl bez indeksa, originalnyj fajl v dati/ ne menjaem
+# saglabājam jaunā failā bez indeksa, oriģinālo failu mapē dati/ nemainām
 df.to_csv(REZULTATS, index=False)
 
 print("Rindas sakuma:", sakuma)
