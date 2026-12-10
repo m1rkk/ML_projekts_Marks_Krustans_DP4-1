@@ -1,0 +1,6 @@
+Datu kopa: Student Depression Detection Dataset
+Fails: Student_Depression_Dataset.csv
+Saite: https://www.kaggle.com/datasets/mkhoirulmustaqim/student-depression-detection-dataset?resource=download
+Lejupieladets: <IELIKT DATUMU>
+Licence: <IELIKT LICENCI NO KAGGLE LAPAS>
+Piezime: no Kaggle tika lejupieladets archive.zip, kura bija CSV un XLSX fails; repozitorija ielikts tikai CSV fails bez izmainam.
